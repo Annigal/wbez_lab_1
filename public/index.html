@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Аутентификация - Лабораторная работа 1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --white: #ffffff;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--dark);
+        }
+        
+        .container {
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        
+        h1, h2 {
+            text-align: center;
+            color: var(--secondary);
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        h2 {
+            font-size: 24px;
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--light-gray);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: var(--white);
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        
+        input::placeholder {
+            color: var(--gray);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+        
+        .btn:hover::after {
+            transform: translateX(100%);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--success), #4895ef);
+            color: var(--white);
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #4895ef, var(--success));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(76, 201, 240, 0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #b5179e);
+            color: var(--white);
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #b5179e, var(--danger));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(247, 37, 133, 0.3);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #f3722c);
+            color: var(--white);
+        }
+        
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #f3722c, var(--warning));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(248, 150, 30, 0.3);
+        }
+        
+        .message {
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.success {
+            background: #d1f0d1;
+            color: #1a5f1a;
+            border: 1px solid #a8e6a8;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .switch-link {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+            display: inline-block;
+        }
+        
+        .switch-link:hover {
+            color: var(--secondary);
+            text-decoration: underline;
+        }
+        
+        .dashboard-section {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .user-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            border: 1px solid var(--light-gray);
+        }
+        
+        .user-card h3 {
+            color: var(--secondary);
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: left;
+        }
+        
+        .user-info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .user-info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .user-info-label {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .user-info-value {
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .action-buttons {
+            display: grid;
+            gap: 12px;
+            margin: 25px 0;
+        }
+        
+        .back-button {
+            margin-top: 20px;
+        }
+        
+        /* Form visibility */
+        #registerForm, #dashboard, #passwordResetForm, #passwordResetConfirmForm {
+            display: none;
+        }
+        
+        .active {
+            display: block !important;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            
+            h1, h2 {
+                font-size: 24px;
+            }
+            
+            .btn {
+                padding: 12px;
+                font-size: 14px;
+            }
+        }
+        
+        /* Loading state */
+        .btn.loading {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        
+        .btn.loading::after {
+            display: none;
+        }
+        
+        .password-reset-link {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Form -->
+        <div id="loginForm">
+            <h1>Вход в систему</h1>
+            <div id="loginMessage"></div>
+            <div class="form-group">
+                <label for="loginUsername">Имя пользователя</label>
+                <input type="text" id="loginUsername" placeholder="Введите имя пользователя">
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Пароль</label>
+                <input type="password" id="loginPassword" placeholder="Введите пароль">
+            </div>
+            <button id="loginBtn" class="btn btn-primary" onclick="login()">
+                Войти
+            </button>
+            <div class="password-reset-link">
+                <span class="switch-link" onclick="showPasswordReset()">Забыли пароль?</span>
+            </div>
+            <div class="switch-link" onclick="showRegister()">
+                Нет аккаунта? Зарегистрироваться
+            </div>
+        </div>
+
+        <!-- Register Form -->
+        <div id="registerForm">
+            <h1>Регистрация</h1>
+            <div id="registerMessage"></div>
+            <div class="form-group">
+                <label for="regUsername">Имя пользователя</label>
+                <input type="text" id="regUsername" placeholder="Введите имя пользователя">
+            </div>
+            <div class="form-group">
+                <label for="regPassword">Пароль</label>
+                <input type="password" id="regPassword" placeholder="Введите пароль">
+            </div>
+            <div class="form-group">
+                <label for="regRole">Роль</label>
+                <select id="regRole">
+                    <option value="user">Пользователь</option>
+                    <option value="moderator">Модератор</option>
+                    <option value="admin">Администратор</option>
+                </select>
+            </div>
+            <button id="registerBtn" class="btn btn-secondary" onclick="register()">
+                Зарегистрироваться
+            </button>
+            <div class="switch-link" onclick="showLogin()">
+                Уже есть аккаунт? Войти
+            </div>
+        </div>
+
+        <!-- Password Reset Request Form -->
+        <div id="passwordResetForm">
+            <h1>Восстановление пароля</h1>
+            <div id="passwordResetMessage"></div>
+            <div class="form-group">
+                <label for="resetUsername">Имя пользователя</label>
+                <input type="text" id="resetUsername" placeholder="Введите имя пользователя">
+            </div>
+            <button id="passwordResetBtn" class="btn btn-warning" onclick="requestPasswordReset()">
+                Отправить инструкции
+            </button>
+            <div class="switch-link" onclick="showLogin()">
+                Вернуться к входу
+            </div>
+        </div>
+
+        <!-- Password Reset Confirm Form -->
+        <div id="passwordResetConfirmForm">
+            <h1>Новый пароль</h1>
+            <div id="passwordResetConfirmMessage"></div>
+            <div class="form-group">
+                <label for="resetToken">Токен восстановления</label>
+                <input type="text" id="resetToken" placeholder="Введите токен от системного администратора">
+            </div>
+            <div class="form-group">
+                <label for="newPassword">Новый пароль</label>
+                <input type="password" id="newPassword" placeholder="Введите новый пароль">
+            </div>
+            <button id="passwordResetConfirmBtn" class="btn btn-danger" onclick="confirmPasswordReset()">
+                Сбросить пароль
+            </button>
+            <div class="switch-link" onclick="showLogin()">
+                Вернуться к входу
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard">
+            <h1>Панель управления</h1>
+            <div class="dashboard-section">
+                <div class="user-card">
+                    <h3>Информация о пользователе</h3>
+                    <div class="user-info" id="userInfo">
+                        <!-- User info will be populated by JS -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="getProfile()">
+                    Получить профиль
+                </button>
+                <button class="btn btn-warning" onclick="getModerator()">
+                    Доступ модератора
+                </button>
+                <button class="btn btn-danger" onclick="getAdmin()">
+                    Доступ администратора
+                </button>
+            </div>
+            
+            <div id="protectedMessage"></div>
+            
+            <button class="btn btn-danger" onclick="logout()">
+                Выйти из системы
+            </button>
+            
+            <button class="btn btn-secondary back-button" onclick="showLogin()">
+                Вернуться к авторизации
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentToken = null;
+        let currentRefreshToken = null;
+        let currentUser = null;
+
+        function showLogin() {
+            document.getElementById('loginForm').classList.add('active');
+            document.getElementById('registerForm').classList.remove('active');
+            document.getElementById('passwordResetForm').classList.remove('active');
+            document.getElementById('passwordResetConfirmForm').classList.remove('active');
+            document.getElementById('dashboard').classList.remove('active');
+            clearMessages();
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.add('active');
+            document.getElementById('passwordResetForm').classList.remove('active');
+            document.getElementById('passwordResetConfirmForm').classList.remove('active');
+            document.getElementById('dashboard').classList.remove('active');
+            clearMessages();
+        }
+
+        function showPasswordReset() {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.remove('active');
+            document.getElementById('passwordResetForm').classList.add('active');
+            document.getElementById('passwordResetConfirmForm').classList.remove('active');
+            document.getElementById('dashboard').classList.remove('active');
+            clearMessages();
+        }
+
+        function showPasswordResetConfirm() {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.remove('active');
+            document.getElementById('passwordResetForm').classList.remove('active');
+            document.getElementById('passwordResetConfirmForm').classList.add('active');
+            document.getElementById('dashboard').classList.remove('active');
+            clearMessages();
+        }
+
+        function showDashboard() {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.remove('active');
+            document.getElementById('passwordResetForm').classList.remove('active');
+            document.getElementById('passwordResetConfirmForm').classList.remove('active');
+            document.getElementById('dashboard').classList.add('active');
+            
+            // Update user info
+            const userInfoDiv = document.getElementById('userInfo');
+            userInfoDiv.innerHTML = `
+                <div class="user-info-item">
+                    <span class="user-info-label">Имя пользователя:</span>
+                    <span class="user-info-value">${currentUser.username}</span>
+                </div>
+                <div class="user-info-item">
+                    <span class="user-info-label">Роль:</span>
+                    <span class="user-info-value">${getRoleDisplayName(currentUser.role)}</span>
+                </div>
+                <div class="user-info-item">
+                    <span class="user-info-label">Последний вход:</span>
+                    <span class="user-info-value">${new Date().toLocaleString('ru-RU')}</span>
+                </div>
+            `;
+            clearMessages();
+        }
+
+        function getRoleDisplayName(role) {
+            const roles = {
+                'user': 'Пользователь',
+                'moderator': 'Модератор', 
+                'admin': 'Администратор'
+            };
+            return roles[role] || role;
+        }
+
+        function clearMessages() {
+            document.getElementById('loginMessage').innerHTML = '';
+            document.getElementById('registerMessage').innerHTML = '';
+            document.getElementById('passwordResetMessage').innerHTML = '';
+            document.getElementById('passwordResetConfirmMessage').innerHTML = '';
+            document.getElementById('protectedMessage').innerHTML = '';
+        }
+
+        function showMessage(elementId, message, isError = false) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="message ${isError ? 'error' : 'success'}">${message}</div>`;
+        }
+
+        async function apiCall(url, options = {}) {
+            const apiUrl = '/api' + url;
+            const defaultOptions = {
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                ...options
+            };
+            
+            if (currentToken && !url.includes('/login') && !url.includes('/register') && 
+                !url.includes('/password-reset')) {
+                defaultOptions.headers.Authorization = `Bearer ${currentToken}`;
+            }
+            
+            try {
+                const response = await fetch(apiUrl, defaultOptions);
+                const data = await response.json();
+                
+                // Handle token expiration
+                if (response.status === 401 && data.error === 'Token expired' && currentRefreshToken) {
+                    const refreshResult = await refreshToken();
+                    if (refreshResult.success) {
+                        // Retry the original request with new token
+                        defaultOptions.headers.Authorization = `Bearer ${currentToken}`;
+                        const retryResponse = await fetch(apiUrl, defaultOptions);
+                        const retryData = await retryResponse.json();
+                        return { success: retryResponse.ok, data: retryData, status: retryResponse.status };
+                    }
+                }
+                
+                return { success: response.ok, data, status: response.status };
+            } catch (error) {
+                return { success: false, error: 'Network error' };
+            }
+        }
+        
+        async function refreshToken() {
+            if (!currentRefreshToken || !currentToken) {
+                return { success: false, error: 'No refresh token available' };
+            }
+            
+            try {
+                const response = await fetch('/api/token/refresh', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${currentToken}`
+                    },
+                    body: JSON.stringify({ refreshToken: currentRefreshToken })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentToken = data.token;
+                    return { success: true, data };
+                } else {
+                    // Refresh token invalid, logout user
+                    currentToken = null;
+                    currentRefreshToken = null;
+                    currentUser = null;
+                    showLogin();
+                    return { success: false, error: data.error };
+                }
+            } catch (error) {
+                return { success: false, error: 'Network error during token refresh' };
+            }
+        }
+
+        // Main functions
+        async function login() {
+            const loginBtn = document.getElementById('loginBtn');
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!username || !password) {
+                showMessage('loginMessage', 'Пожалуйста, заполните все поля', true);
+                return;
+            }
+            
+            loginBtn.classList.add('loading');
+            loginBtn.disabled = true;
+            
+            const result = await apiCall('/login', {
+                method: 'POST',
+                body: JSON.stringify({ username, password })
+            });
+            
+            loginBtn.classList.remove('loading');
+            loginBtn.disabled = false;
+            
+            if (result.success) {
+                currentToken = result.data.token;
+                currentRefreshToken = result.data.refreshToken;
+                currentUser = result.data.user;
+                showMessage('loginMessage', 'Успешный вход!');
+                setTimeout(() => showDashboard(), 1000);
+            } else {
+                if (result.status === 429) {
+                    showMessage('loginMessage', 'Слишком много попыток входа. Попробуйте через минуту.', true);
+                } else {
+                    showMessage('loginMessage', result.data?.error || 'Ошибка входа', true);
+                }
+            }
+        }
+
+        async function register() {
+            const registerBtn = document.getElementById('registerBtn');
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const role = document.getElementById('regRole').value;
+            
+            if (!username || !password) {
+                showMessage('registerMessage', 'Пожалуйста, заполните все поля', true);
+                return;
+            }
+            
+            registerBtn.classList.add('loading');
+            registerBtn.disabled = true;
+            
+            const result = await apiCall('/register', {
+                method: 'POST',
+                body: JSON.stringify({ username, password, role })
+            });
+            
+            registerBtn.classList.remove('loading');
+            registerBtn.disabled = false;
+            
+            if (result.success) {
+                showMessage('registerMessage', 'Регистрация успешна! Теперь вы можете войти.');
+                setTimeout(() => showLogin(), 2000);
+            } else {
+                showMessage('registerMessage', result.data?.error || 'Ошибка регистрации', true);
+            }
+        }
+
+        async function requestPasswordReset() {
+            const resetBtn = document.getElementById('passwordResetBtn');
+            const username = document.getElementById('resetUsername').value;
+            
+            if (!username) {
+                showMessage('passwordResetMessage', 'Пожалуйста, введите имя пользователя', true);
+                return;
+            }
+            
+            resetBtn.classList.add('loading');
+            resetBtn.disabled = true;
+            
+            const result = await apiCall('/password-reset/request', {
+                method: 'POST',
+                body: JSON.stringify({ username })
+            });
+            
+            resetBtn.classList.remove('loading');
+            resetBtn.disabled = false;
+            
+            if (result.success) {
+                showMessage('passwordResetMessage', 'Запрос на восстановление пароля отправлен! Обратитесь к системному администратору для получения токена восстановления.');
+                setTimeout(() => showPasswordResetConfirm(), 2000);
+            } else {
+                showMessage('passwordResetMessage', result.data?.error || 'Ошибка при запросе восстановления пароля', true);
+            }
+        }
+
+        async function confirmPasswordReset() {
+            const confirmBtn = document.getElementById('passwordResetConfirmBtn');
+            const token = document.getElementById('resetToken').value;
+            const newPassword = document.getElementById('newPassword').value;
+            
+            if (!token || !newPassword) {
+                showMessage('passwordResetConfirmMessage', 'Пожалуйста, заполните все поля', true);
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                showMessage('passwordResetConfirmMessage', 'Пароль должен содержать минимум 6 символов', true);
+                return;
+            }
+            
+            confirmBtn.classList.add('loading');
+            confirmBtn.disabled = true;
+            
+            const result = await apiCall('/password-reset/confirm', {
+                method: 'POST',
+                body: JSON.stringify({ token, newPassword })
+            });
+            
+            confirmBtn.classList.remove('loading');
+            confirmBtn.disabled = false;
+            
+            if (result.success) {
+                showMessage('passwordResetConfirmMessage', 'Пароль успешно изменен! Теперь вы можете войти.');
+                setTimeout(() => showLogin(), 2000);
+            } else {
+                showMessage('passwordResetConfirmMessage', result.data?.error || 'Ошибка при сбросе пароля', true);
+            }
+        }
+
+        async function logout() {
+            if (currentToken) {
+                await apiCall('/logout', { method: 'POST' });
+            }
+            currentToken = null;
+            currentRefreshToken = null;
+            currentUser = null;
+            showLogin();
+        }
+
+        async function getProfile() {
+            const result = await apiCall('/profile');
+            handleProtectedResponse(result);
+        }
+
+        async function getModerator() {
+            const result = await apiCall('/moderator');
+            handleProtectedResponse(result);
+        }
+
+        async function getAdmin() {
+            const result = await apiCall('/admin');
+            handleProtectedResponse(result);
+        }
+
+        function handleProtectedResponse(result) {
+            const msgElement = 'protectedMessage';
+            if (result.success) {
+                showMessage(msgElement, `✅ Успех: ${JSON.stringify(result.data)}`);
+            } else {
+                if (result.status === 403) {
+                    showMessage(msgElement, '❌ Доступ запрещен: недостаточно прав', true);
+                } else if (result.status === 401) {
+                    showMessage(msgElement, '❌ Сессия истекла или недействительна. Пожалуйста, войдите снова.', true);
+                    currentToken = null;
+                    currentUser = null;
+                    showLogin();
+                } else {
+                    showMessage(msgElement, result.data?.error || '❌ Ошибка запроса', true);
+                }
+            }
+        }
+
+        // Initialize with login form
+        showLogin();
+    </script>
+</body>
+</html>
